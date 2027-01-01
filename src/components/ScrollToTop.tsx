@@ -11,7 +11,7 @@ export function ScrollToTop() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const goTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const goTop = () => window.scrollTo({ top: 0 });
 
   return (
     <AnimatePresence>

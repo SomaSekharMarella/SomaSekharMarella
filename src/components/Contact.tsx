@@ -1,21 +1,69 @@
-import { FormEvent, useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { FaEnvelope, FaGithub, FaLinkedin, FaPaperPlane } from 'react-icons/fa';
 import { SiLeetcode } from 'react-icons/si';
+import { links } from '../data/links';
 import { Section } from './Section';
 
-const email = '2300030411cseelge@gmail.com';
-const linkedin = 'https://www.linkedin.com/in/soma-sekhar-marella-a16a67302/';
-const github = 'https://github.com/SomaSekharMarella';
-const leetcode = 'https://leetcode.com/u/klu2300030411/';
+// Public by design (see .env.example). Without it the form opens the visitor's email app.
+const ACCESS_KEY: string | undefined = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+
+type Status = 'idle' | 'submitting' | 'success' | 'error' | 'mailto';
+
+const messages: Partial<Record<Status, string>> = {
+  success: 'Message sent. Thank you, I will get back to you soon.',
+  error: `Your message could not be sent. Please try again, or email me at ${links.email}.`,
+  mailto: `Your email app should open with the message ready to send. If it does not, email me at ${links.email}.`,
+};
+
+const contacts = [
+  { label: links.email, href: `mailto:${links.email}`, Icon: FaEnvelope },
+  { label: 'LinkedIn', href: links.linkedin, Icon: FaLinkedin },
+  { label: 'GitHub', href: links.github, Icon: FaGithub },
+  { label: 'LeetCode', href: links.leetcode, Icon: SiLeetcode },
+];
 
 export function Contact() {
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [status, setStatus] = useState<Status>('idle');
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get('name'));
+    const email = String(data.get('email'));
+    const message = String(data.get('message'));
+    const subject = `Portfolio message from ${name}`;
+
+    if (!ACCESS_KEY) {
+      const body = `${message}\n\n${name}\n${email}`;
+      window.location.href = `mailto:${links.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setStatus('mailto');
+      return;
+    }
+
     setStatus('submitting');
-    // MOCK SUBMIT - Replace with real Formspree / Web3Forms endpoint
-    setTimeout(() => setStatus('success'), 1200);
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: ACCESS_KEY,
+          subject,
+          name,
+          email,
+          message,
+          botcheck: data.get('botcheck') === 'on',
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await res.json();
+      // Only report success once the service confirms it accepted the message
+      if (!res.ok || result.success !== true) throw new Error('Delivery not confirmed');
+      form.reset();
+      setStatus('success');
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -23,71 +71,61 @@ export function Contact() {
       <div className="container">
         <h2 className="section-heading">Contact</h2>
         <p className="section-sub">Let&apos;s build something great together.</p>
-        
+
         <div className="contact__grid">
-          <div className="contact__form-wrap glass-card">
-            {status === 'success' ? (
-              <div className="contact__success">
-                <FaPaperPlane className="contact__success-icon" />
-                <h3>Message Sent!</h3>
-                <p>Thanks for reaching out. I'll get back to you soon.</p>
-                <button className="btn btn--ghost mt-4" onClick={() => setStatus('idle')}>Send Another</button>
-              </div>
-            ) : (
-              <form className="contact__form" onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <label htmlFor="name">Name</label>
-                  <input type="text" id="name" name="name" required placeholder="John Doe" />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="email">Email</label>
-                  <input type="email" id="email" name="email" required placeholder="john@example.com" />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="message">Message</label>
-                  <textarea id="message" name="message" rows={4} required placeholder="Hello..."></textarea>
-                </div>
-                <button type="submit" className="btn btn--primary" disabled={status === 'submitting'}>
-                  {status === 'submitting' ? 'Sending...' : 'Send Message'}
-                  <FaPaperPlane aria-hidden />
-                </button>
-              </form>
-            )}
-          </div>
-          
-          <div className="contact__info glass-card">
-            <h3 className="contact__info-title">Connect with me</h3>
-            <p className="contact__info-desc">I'm always open to discussing web3, system architecture, or partnership opportunities.</p>
+          <form className="card contact__form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label htmlFor="name">Name</label>
+              <input type="text" id="name" name="name" autoComplete="name" required maxLength={100} />
+            </div>
+            <div className="form-group">
+              <label htmlFor="email">Email</label>
+              <input type="email" id="email" name="email" autoComplete="email" required maxLength={200} />
+            </div>
+            <div className="form-group">
+              <label htmlFor="message">Message</label>
+              <textarea id="message" name="message" rows={5} required maxLength={5000} />
+            </div>
+            {/* Honeypot: hidden from people, ticked by simple spam bots */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              className="contact__trap"
+              tabIndex={-1}
+              aria-hidden
+              autoComplete="off"
+            />
+            <button type="submit" className="btn btn--primary" disabled={status === 'submitting'}>
+              <FaPaperPlane aria-hidden />
+              {status === 'submitting' ? 'Sending…' : ACCESS_KEY ? 'Send Message' : 'Write Email'}
+            </button>
+            <p
+              className={`contact__status ${status === 'error' ? 'contact__status--error' : ''}`}
+              role="status"
+            >
+              {messages[status]}
+            </p>
+          </form>
+
+          <div className="card contact__info">
+            <h3 className="card-title">Connect with me</h3>
+            <p className="contact__info-desc">
+              I&apos;m always open to discussing web3, system architecture, or partnership
+              opportunities.
+            </p>
             <ul className="contact__list">
-              <li>
-                <a href={`mailto:${email}`} className="contact__link">
-                  <FaEnvelope className="contact__icon" aria-hidden />
-                  <span>{email}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="contact__link"
-                >
-                  <FaLinkedin className="contact__icon" aria-hidden />
-                  <span>LinkedIn</span>
-                </a>
-              </li>
-              <li>
-                <a href={github} target="_blank" rel="noopener noreferrer" className="contact__link">
-                  <FaGithub className="contact__icon" aria-hidden />
-                  <span>GitHub</span>
-                </a>
-              </li>
-              <li>
-                <a href={leetcode} target="_blank" rel="noopener noreferrer" className="contact__link">
-                  <SiLeetcode className="contact__icon" aria-hidden />
-                  <span>LeetCode</span>
-                </a>
-              </li>
+              {contacts.map(({ label, href, Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    className="contact__link"
+                    {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                  >
+                    <Icon className="contact__icon" aria-hidden />
+                    <span>{label}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

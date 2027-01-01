@@ -1,34 +1,23 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { FaDownload, FaGithub, FaLinkedin } from 'react-icons/fa';
 import { SiLeetcode } from 'react-icons/si';
 import { HiOutlineArrowDown } from 'react-icons/hi';
+import { links } from '../data/links';
 import { useTypingRoles } from '../hooks/useTypingRoles';
 import { BlockchainNetworkVisual } from './BlockchainNetworkVisual';
 
-const ROLES = [
-  'Blockchain Developer',
-  'Web3 Engineer',
-  'DevOps Engineer',
-  'Full Stack Developer',
-] as const;
-
-const GITHUB = 'https://github.com/SomaSekharMarella';
-const LINKEDIN = 'https://www.linkedin.com/in/soma-sekhar-marella-a16a67302/';
-const LEETCODE = 'https://leetcode.com/u/klu2300030411/';
-const RESUME = '/SomaSekharResume.pdf';
+const ROLES = ['Blockchain Developer', 'Backend Developer'] as const;
 
 export function Hero() {
-  const typed = useTypingRoles(ROLES);
+  const reduceMotion = useReducedMotion();
+  const typed = useTypingRoles(ROLES, !reduceMotion);
 
   const scrollTo = (sel: string) => {
-    document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+    document.querySelector(sel)?.scrollIntoView();
   };
 
   return (
     <section id="home" className="hero">
-      <div className="hero__bg" aria-hidden />
-      <div className="hero__glow-text" aria-hidden />
-
       <div className="hero__inner container">
         <div className="hero__grid">
           <div className="hero__col hero__col--text">
@@ -41,7 +30,7 @@ export function Hero() {
               Hello, I&apos;m
             </motion.p>
             <motion.h1
-              className="hero__title hero__title--display"
+              className="hero__title"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
@@ -54,11 +43,11 @@ export function Hero() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.28 }}
             >
-              <span className="hero__typed" aria-live="polite">
-                {typed}
-                <span className="hero__cursor" aria-hidden>
-                  |
-                </span>
+              {/* Screen readers get the full list once instead of each typed letter */}
+              <span className="sr-only">{ROLES.join(', ')}</span>
+              <span className="hero__typed" aria-hidden>
+                {reduceMotion ? ROLES.join(' \u00b7 ') : typed}
+                {!reduceMotion && <span className="hero__cursor">|</span>}
               </span>
             </motion.p>
             <motion.p
@@ -67,8 +56,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.38 }}
             >
-              I build scalable decentralized applications, full-stack systems, and cloud-native
-              solutions.
+              I build scalable decentralized applications that shape the future.
             </motion.p>
             <motion.div
               className="hero__actions"
@@ -79,7 +67,7 @@ export function Hero() {
               <button type="button" className="btn btn--primary" onClick={() => scrollTo('#projects')}>
                 View Projects
               </button>
-              <a href={RESUME} download className="btn btn--ghost btn--glass">
+              <a href={links.resume} download className="btn btn--ghost">
                 <FaDownload aria-hidden />
                 Download Resume
               </a>
@@ -91,7 +79,7 @@ export function Hero() {
               transition={{ delay: 0.58 }}
             >
               <a
-                href={GITHUB}
+                href={links.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hero__icon-link"
@@ -100,7 +88,7 @@ export function Hero() {
                 <FaGithub />
               </a>
               <a
-                href={LINKEDIN}
+                href={links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hero__icon-link"
@@ -109,7 +97,7 @@ export function Hero() {
                 <FaLinkedin />
               </a>
               <a
-                href={LEETCODE}
+                href={links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hero__icon-link"
@@ -128,14 +116,13 @@ export function Hero() {
 
       <motion.button
         type="button"
-        className="hero__scroll hero__scroll--animated"
+        className="hero__scroll"
         onClick={() => scrollTo('#about')}
         aria-label="Scroll to about section"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
       >
-        <span className="hero__scroll-ring" aria-hidden />
         <HiOutlineArrowDown />
       </motion.button>
     </section>

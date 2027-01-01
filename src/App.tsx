@@ -1,10 +1,12 @@
+import { MotionConfig } from 'framer-motion';
 import { BackgroundAmbience } from './components/BackgroundAmbience';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
-import { Skills } from './components/Skills';
 import { Projects } from './components/Projects';
-import { Experience } from './components/Experience';
+import { Skills } from './components/Skills';
+import { Leadership } from './components/Leadership';
+import { Education } from './components/Education';
 import { Certifications } from './components/Certifications';
 import { ResumeSection } from './components/ResumeSection';
 import { Contact } from './components/Contact';
@@ -13,22 +15,26 @@ import { ScrollToTop } from './components/ScrollToTop';
 
 function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
       <BackgroundAmbience />
       <Navbar />
-      <main className="main">
+      <main id="main" className="main" tabIndex={-1}>
         <Hero />
         <About />
-        <Skills />
         <Projects />
-        <Experience />
+        <Skills />
+        <Leadership />
+        <Education />
         <Certifications />
         <ResumeSection />
         <Contact />
       </main>
       <Footer />
       <ScrollToTop />
-    </>
+    </MotionConfig>
   );
 }
 
