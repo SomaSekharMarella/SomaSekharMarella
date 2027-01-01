@@ -19,8 +19,8 @@ const education = [
     school: 'Sri Chaitanya High School',
     course: 'SSC',
     period: '2021',
-    measure: 'CGPA',
-    score: '10/10',
+    measure: 'Percentage',
+    score: '100%',
   },
 ];
 
