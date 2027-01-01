@@ -1,92 +1,178 @@
-import { motion } from 'framer-motion';
-import { FaExternalLinkAlt, FaGithub, FaLeaf, FaLink } from 'react-icons/fa';
+import { FaGithub } from 'react-icons/fa';
+import { ProjectDiagram } from './ProjectDiagram';
 import { Section } from './Section';
 
-const projects = [
-  {
-    title: 'AgriTrace',
-    description:
-      'Blockchain-based supply chain system ensuring transparency and traceability across agricultural products.',
-    metrics: 'Achieved complete data immutability and improved tracing efficiency by 40%.',
-    stack: ['Solidity', 'React', 'Ethereum'],
-    live: 'https://supply-chain-management-system-steel.vercel.app/',
-    github: 'https://github.com/SomaSekharMarella/Supply-Chain',
-    gradient: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
-    Icon: FaLeaf,
-  },
+type Project = {
+  title: string;
+  description: string;
+  points: string[];
+  stack: string[];
+  flow: string[];
+  /** Shown above the title when a project is not finished */
+  status?: string;
+  /** Public repository URL; without one, no GitHub button is shown */
+  github?: string;
+};
+
+const featured = {
+  title: 'ERC-3643 Security Tokenization Platform',
+  description:
+    'A permissioned security token, based on ERC-3643, where every transfer is checked against on-chain identity and compliance rules before it goes through.',
+  stack: ['Solidity', 'Foundry', 'OpenZeppelin', 'Ethereum'],
+  flow: ['Investor', 'Security Token', 'Identity Registry', 'Compliance Verification'],
+  outcomes: [
+    { label: 'Transfer allowed', ok: true },
+    { label: 'Transfer rejected', ok: false },
+  ],
+  details: [
+    {
+      title: 'Identity & registries',
+      items: [
+        'Identity Registry links each investor wallet to an on-chain identity and country.',
+        'Claim Topics Registry defines the claims a holder needs, such as KYC and AML.',
+        'Trusted Issuers Registry lists who may issue those claims.',
+      ],
+    },
+    {
+      title: 'Compliance rules',
+      items: [
+        'Country allowlist for eligible investors.',
+        'Maximum holding enforced per investor, not per wallet.',
+        'Permissioned transfers: an unverified receiver is rejected.',
+      ],
+    },
+    {
+      title: 'Access control & issuer operations',
+      items: [
+        'Separate Owner and Agent roles.',
+        'Minting, burning, freezing and unfreezing.',
+        'Forced transfer and wallet recovery for legal or lost-key cases.',
+      ],
+    },
+    {
+      title: 'Testing & security',
+      items: [
+        '508 passing Foundry tests across unit, fuzz, invariant and integration suites.',
+        'Threat model, static analysis and known deviations documented.',
+        'Academic implementation: not externally audited and not fully ERC-3643 compliant.',
+      ],
+    },
+  ],
+};
+
+const projects: Project[] = [
   {
     title: 'Simera – PoW Crowdfunding',
     description:
-      'Decentralized crowdfunding system using proof-of-work validation for fair, transparent contributions.',
-    metrics: 'Secured smart contracts mitigating Sybil attacks with optimized gas usage.',
-    stack: ['Solidity', 'Hardhat', 'React'],
-    live: 'https://project-simera.vercel.app/',
+      'Decentralized crowdfunding where creators submit proof of work and pass a donor vote before withdrawing funds.',
+    points: [
+      'Votes are weighted by the amount each donor contributed.',
+      'Each withdrawal request is capped at 35% of the initial goal.',
+      'A failed vote opens refunds to donors.',
+    ],
+    stack: ['Solidity', 'Hardhat', 'React', 'ethers.js', 'IPFS', 'Ethereum Sepolia'],
+    flow: ['Donate', 'Submit proof', 'Donor vote', 'Withdraw or refund'],
     github: 'https://github.com/SomaSekharMarella/Project-Simera',
-    gradient: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
-    Icon: FaLink,
+  },
+  {
+    title: 'AgriTrace',
+    description:
+      'Blockchain-based agricultural supply chain management system providing transparency and traceability across agricultural products.',
+    points: [
+      'Follows produce through the farm-to-consumer journey.',
+      'Records supply chain activity on-chain for participants to check.',
+    ],
+    stack: ['Solidity', 'React', 'Ethereum'],
+    flow: ['Farm', 'Supply chain', 'On-chain record', 'Consumer'],
+    github: 'https://github.com/SomaSekharMarella/Supply-Chain',
+  },
+  {
+    title: 'KnowSphere AI – Personal AI Knowledge Assistant',
+    status: 'In development · planned design',
+    description:
+      'A Retrieval-Augmented Generation (RAG) assistant designed to answer questions from your own repositories, source files and documents.',
+    points: [
+      'Will ingest GitHub repositories, code, PDF, DOCX, XLSX and CSV files.',
+      'Will store embeddings in ChromaDB and retrieve the relevant passages.',
+      'Will generate answers from that context, with source references.',
+    ],
+    stack: ['Python', 'LangChain', 'ChromaDB', 'OpenAI API', 'FastAPI', 'React + Vite', 'SQLite'],
+    flow: ['Upload files', 'Chunk and embed', 'Retrieve context', 'Answer with sources'],
   },
 ];
+
+function Tags({ items, label = 'Technology stack' }: { items: string[]; label?: string }) {
+  return (
+    <ul className="tags" aria-label={label}>
+      {items.map((t) => (
+        <li key={t} className="tag">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GitHubLink({ url, title }: { url: string; title: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="btn btn--ghost project__link"
+      aria-label={`${title} on GitHub`}
+    >
+      <FaGithub aria-hidden />
+      GitHub
+    </a>
+  );
+}
 
 export function Projects() {
   return (
     <Section id="projects" className="projects">
       <div className="container">
         <h2 className="section-heading">Projects</h2>
-        <p className="section-sub">Production-minded builds — live demos and open source.</p>
+        <p className="section-sub">Smart contract systems and applied engineering work</p>
+
+        <article className="card project project--featured">
+          <div className="project__main">
+            <p className="mono-label">Featured project · Based on ERC-3643</p>
+            <h3 className="project__title">{featured.title}</h3>
+            <p className="project__desc">{featured.description}</p>
+            <Tags items={featured.stack} />
+          </div>
+          <ProjectDiagram steps={featured.flow} outcomes={featured.outcomes} vertical />
+          <div className="project__details">
+            {featured.details.map(({ title, items }) => (
+              <details key={title}>
+                <summary>{title}</summary>
+                <ul className="bullets">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </article>
+
         <div className="projects__grid">
-          {projects.map((p, index) => {
-            const Icon = p.Icon;
-            return (
-              <motion.article
-                key={p.title}
-                className="project-card project-card--premium glass-card"
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                whileHover={{ y: -6, scale: 1.015 }}
-              >
-                <div 
-                  className="project-card__thumbnail"
-                  style={{ background: p.gradient }}
-                >
-                  <Icon className="project-card__thumbnail-icon" aria-hidden />
-                </div>
-                <div className="project-card__content">
-                  <h3 className="project-card__title">{p.title}</h3>
-                  <p className="project-card__desc">{p.description}</p>
-                  <p className="project-card__metrics"><strong>Impact:</strong> {p.metrics}</p>
-                  <div className="project-card__tags">
-                    {p.stack.map((t) => (
-                      <span key={t} className="tag tag--premium">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="project-card__actions">
-                    <a
-                      href={p.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--primary btn--sm project-card__btn"
-                    >
-                      <FaExternalLinkAlt aria-hidden />
-                      Live Demo
-                    </a>
-                    <a
-                      href={p.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--ghost btn--sm btn--glass project-card__btn"
-                    >
-                      <FaGithub aria-hidden />
-                      GitHub
-                    </a>
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
+          {projects.map((p) => (
+            <article key={p.title} className="card project">
+              <ProjectDiagram steps={p.flow} />
+              {p.status && <p className="mono-label project__status">{p.status}</p>}
+              <h3 className="project__title">{p.title}</h3>
+              <p className="project__desc">{p.description}</p>
+              <ul className="bullets">
+                {p.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <Tags items={p.stack} label={p.status ? 'Planned technology stack' : undefined} />
+              {p.github && <GitHubLink url={p.github} title={p.title} />}
+            </article>
+          ))}
         </div>
       </div>
     </Section>

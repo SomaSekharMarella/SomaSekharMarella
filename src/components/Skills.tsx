@@ -2,13 +2,20 @@ import type { IconType } from 'react-icons';
 import {
   FaAws,
   FaChalkboardTeacher,
+  FaCode,
   FaComments,
-  FaEthereum,
+  FaCubes,
+  FaFileContract,
+  FaGlobe,
+  FaHammer,
+  FaHardHat,
+  FaInfinity,
   FaJava,
+  FaServer,
   FaSyncAlt,
+  FaUsers,
   FaUserTie,
 } from 'react-icons/fa';
-import { GiTeamIdea } from 'react-icons/gi';
 import {
   SiC,
   SiDocker,
@@ -22,89 +29,129 @@ import {
   SiPython,
   SiReact,
   SiSolidity,
-  SiSpring,
-  SiWebpack,
+  SiSpringboot,
 } from 'react-icons/si';
 import { Section } from './Section';
 
-type SkillGroup = {
-  title: string;
-  items: { name: string; Icon: IconType }[];
-};
+type Skill = [name: string, Icon: IconType];
+type SkillGroup = { title: string; sets: { label?: string; items: Skill[] }[] };
 
+// Brand logos only for the brand itself; neutral icons where the library has none
 const groups: SkillGroup[] = [
   {
     title: 'Programming Languages',
-    items: [
-      { name: 'C', Icon: SiC },
-      { name: 'Java', Icon: FaJava },
-      { name: 'Python', Icon: SiPython },
-      { name: 'Solidity', Icon: SiSolidity },
+    sets: [
+      {
+        items: [
+          ['Java', FaJava],
+          ['C', SiC],
+          ['Python', SiPython],
+          ['Solidity', SiSolidity],
+        ],
+      },
     ],
   },
   {
     title: 'Technologies',
-    items: [
-      { name: 'Blockchain', Icon: SiEthereum },
-      { name: 'Smart Contracts', Icon: SiSolidity },
-      { name: 'Web Development', Icon: SiReact },
-      { name: 'ReactJS', Icon: SiReact },
-      { name: 'Spring Boot', Icon: SiSpring },
-      { name: 'MySQL', Icon: SiMysql },
-      { name: 'DevOps', Icon: SiDocker },
+    sets: [
+      {
+        label: 'Blockchain',
+        items: [
+          ['Blockchain', FaCubes],
+          ['Smart Contracts', FaFileContract],
+          ['Remix', FaCode],
+        ],
+      },
+      {
+        label: 'Backend',
+        items: [
+          ['Backend Development', FaServer],
+          ['Spring Boot', SiSpringboot],
+          ['MySQL', SiMysql],
+        ],
+      },
+      {
+        label: 'Web & delivery',
+        items: [
+          ['Web Development', FaGlobe],
+          ['React.js', SiReact],
+          ['DevOps', FaInfinity],
+        ],
+      },
     ],
   },
   {
     title: 'Tools & Platforms',
-    items: [
-      { name: 'Ethereum', Icon: FaEthereum },
-      { name: 'Hardhat', Icon: SiWebpack },
-      { name: 'Git', Icon: SiGit },
-      { name: 'GitHub', Icon: SiGithub },
-      { name: 'Postman', Icon: SiPostman },
-      { name: 'Jenkins', Icon: SiJenkins },
-      { name: 'Docker', Icon: SiDocker },
-      { name: 'Kubernetes', Icon: SiKubernetes },
-      { name: 'AWS', Icon: FaAws },
+    sets: [
+      {
+        label: 'Blockchain',
+        items: [
+          ['Ethereum', SiEthereum],
+          ['Hardhat', FaHardHat],
+          ['Foundry', FaHammer],
+        ],
+      },
+      {
+        label: 'Cloud & DevOps',
+        items: [
+          ['AWS', FaAws],
+          ['Docker', SiDocker],
+          ['Kubernetes', SiKubernetes],
+          ['Jenkins', SiJenkins],
+        ],
+      },
+      {
+        label: 'Workflow',
+        items: [
+          ['Git', SiGit],
+          ['GitHub', SiGithub],
+          ['Postman', SiPostman],
+        ],
+      },
     ],
   },
   {
-    title: 'Interests And Soft Skills',
-    items: [
-      { name: 'Building scalable decentralized applications (DApps)', Icon: SiEthereum },
-      { name: 'Communication', Icon: FaComments },
-      { name: 'Leadership', Icon: FaUserTie },
-      { name: 'Team Collaboration', Icon: GiTeamIdea },
-      { name: 'Mentoring', Icon: FaChalkboardTeacher },
-      { name: 'Adaptability', Icon: FaSyncAlt },
+    title: 'Interests & Soft Skills',
+    sets: [
+      {
+        items: [
+          ['Building scalable decentralized applications (DApps)', FaCubes],
+          ['Communication', FaComments],
+          ['Leadership', FaUserTie],
+          ['Team Collaboration', FaUsers],
+          ['Mentoring', FaChalkboardTeacher],
+          ['Adaptability', FaSyncAlt],
+        ],
+      },
     ],
   },
-
 ];
 
-/** Recruiter-oriented skill grid: clear categories, icons, premium card hover. */
 export function Skills() {
   return (
     <Section id="skills" className="skills">
       <div className="container">
-        <h2 className="section-heading">Skills</h2>
-        <p className="section-sub">
-          Structured for quick scanning — languages, stack, tooling, and how I work with teams.
-        </p>
-        <div className="skills__grid skills__grid--premium">
+        <h2 className="section-heading">Technical Skills</h2>
+        <p className="section-sub">Languages, technologies and tools, grouped by where I use them</p>
+        <div className="skills__rows card">
           {groups.map((group) => (
-            <div key={group.title} className="skills__card glass-card skills__card--lift">
-              <h3 className="skills__group-title">{group.title}</h3>
-              <ul className="skills__list">
-                {group.items.map(({ name, Icon }) => (
-                  <li key={name} className="skills__item">
-                    <span className="skills__icon-wrap">
-                      <Icon className="skills__icon" aria-hidden />
-                    </span>
-                    <span>{name}</span>
-                  </li>
+            <div key={group.title} className="skills__row">
+              <h3 className="card-title">{group.title}</h3>
+              <div className="skills__sets">
+                {group.sets.map(({ label, items }) => (
+                  <div key={label ?? group.title} className="skills__set">
+                    {label && <h4 className="mono-label">{label}</h4>}
+                    <ul className="skills__list">
+                      {items.map(([name, Icon]) => (
+                        <li key={name} className="skills__item">
+                          <Icon className="skills__icon" aria-hidden />
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           ))}
         </div>

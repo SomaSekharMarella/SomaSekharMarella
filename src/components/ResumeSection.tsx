@@ -1,19 +1,17 @@
 import { FaDownload } from 'react-icons/fa';
+import { links } from '../data/links';
 import { Section } from './Section';
-
-const RESUME_PATH = '/SomaSekharResume.pdf';
 
 export function ResumeSection() {
   return (
-    <Section id="resume" className="resume-block">
+    <Section id="resume" className="resume">
       <div className="container">
-        <h2 className="section-heading">Resume</h2>
-        <p className="section-sub">One-click PDF — experience, projects, and education in one place.</p>
-        <div className="card glass-card resume-block__card">
-          <p className="resume-block__text">
-            Prefer a printable overview? Grab the latest PDF below :)
-          </p>
-          <a href={RESUME_PATH} download className="btn btn--primary resume-block__btn">
+        <div className="card resume__band">
+          <div>
+            <h2 className="section-heading">Resume</h2>
+            <p className="resume__text">Education, skills, projects and leadership in one PDF.</p>
+          </div>
+          <a href={links.resume} download className="btn btn--primary">
             <FaDownload aria-hidden />
             Download Resume
           </a>

@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 
 /**
  * Cycles through role strings with a typewriter-style animation.
+ * Pass `enabled = false` to stop the timers (e.g. for reduced motion).
  */
 export function useTypingRoles(
   roles: readonly string[],
+  enabled = true,
   typingMs = 75,
   pauseAtFullMs = 2200,
   deletingMs = 45,
@@ -14,6 +16,8 @@ export function useTypingRoles(
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const current = roles[roleIndex] ?? '';
     let t: ReturnType<typeof setTimeout>;
 
@@ -29,7 +33,7 @@ export function useTypingRoles(
     }
 
     return () => clearTimeout(t);
-  }, [text, roleIndex, deleting, roles, typingMs, pauseAtFullMs, deletingMs]);
+  }, [enabled, text, roleIndex, deleting, roles, typingMs, pauseAtFullMs, deletingMs]);
 
   return text;
 }
