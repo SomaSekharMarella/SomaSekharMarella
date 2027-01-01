@@ -8,8 +8,10 @@ type Project = {
   points: string[];
   stack: string[];
   flow: string[];
-  /** Public repository URL. Leave empty to hide the GitHub button. */
-  github: string;
+  /** Shown above the title when a project is not finished */
+  status?: string;
+  /** Public repository URL; without one, no GitHub button is shown */
+  github?: string;
 };
 
 const featured = {
@@ -22,7 +24,6 @@ const featured = {
     { label: 'Transfer allowed', ok: true },
     { label: 'Transfer rejected', ok: false },
   ],
-  github: '', // TODO: add the public repository URL
   details: [
     {
       title: 'Identity & registries',
@@ -86,23 +87,23 @@ const projects: Project[] = [
     github: 'https://github.com/SomaSekharMarella/Supply-Chain',
   },
   {
-    title: 'RAG-Based Project Knowledge Assistant',
+    title: 'KnowSphere AI – Personal AI Knowledge Assistant',
+    status: 'In development · planned design',
     description:
-      'A Retrieval-Augmented Generation application that answers questions about a project from its own repositories, source files and documents.',
+      'A Retrieval-Augmented Generation (RAG) assistant designed to answer questions from your own repositories, source files and documents.',
     points: [
-      'Builds a knowledge base from uploaded project content.',
-      'Retrieves the relevant passages for each question.',
-      'Generates answers in the context of that project.',
+      'Will ingest GitHub repositories, code, PDF, DOCX, XLSX and CSV files.',
+      'Will store embeddings in ChromaDB and retrieve the relevant passages.',
+      'Will generate answers from that context, with source references.',
     ],
-    stack: ['Retrieval-Augmented Generation'],
-    flow: ['Upload files', 'Knowledge base', 'Retrieve content', 'Contextual answer'],
-    github: '', // TODO: add the public repository URL
+    stack: ['Python', 'LangChain', 'ChromaDB', 'OpenAI API', 'FastAPI', 'React + Vite', 'SQLite'],
+    flow: ['Upload files', 'Chunk and embed', 'Retrieve context', 'Answer with sources'],
   },
 ];
 
-function Tags({ items }: { items: string[] }) {
+function Tags({ items, label = 'Technology stack' }: { items: string[]; label?: string }) {
   return (
-    <ul className="tags" aria-label="Technology stack">
+    <ul className="tags" aria-label={label}>
       {items.map((t) => (
         <li key={t} className="tag">
           {t}
@@ -113,7 +114,6 @@ function Tags({ items }: { items: string[] }) {
 }
 
 function GitHubLink({ url, title }: { url: string; title: string }) {
-  if (!url) return null;
   return (
     <a
       href={url}
@@ -141,7 +141,6 @@ export function Projects() {
             <h3 className="project__title">{featured.title}</h3>
             <p className="project__desc">{featured.description}</p>
             <Tags items={featured.stack} />
-            <GitHubLink url={featured.github} title={featured.title} />
           </div>
           <ProjectDiagram steps={featured.flow} outcomes={featured.outcomes} vertical />
           <div className="project__details">
@@ -162,6 +161,7 @@ export function Projects() {
           {projects.map((p) => (
             <article key={p.title} className="card project">
               <ProjectDiagram steps={p.flow} />
+              {p.status && <p className="mono-label project__status">{p.status}</p>}
               <h3 className="project__title">{p.title}</h3>
               <p className="project__desc">{p.description}</p>
               <ul className="bullets">
@@ -169,8 +169,8 @@ export function Projects() {
                   <li key={point}>{point}</li>
                 ))}
               </ul>
-              <Tags items={p.stack} />
-              <GitHubLink url={p.github} title={p.title} />
+              <Tags items={p.stack} label={p.status ? 'Planned technology stack' : undefined} />
+              {p.github && <GitHubLink url={p.github} title={p.title} />}
             </article>
           ))}
         </div>

@@ -9,7 +9,7 @@ export function ResumeSection() {
         <div className="card resume__band">
           <div>
             <h2 className="section-heading">Resume</h2>
-            <p className="resume__text">Education, projects and certifications in one PDF.</p>
+            <p className="resume__text">Education, skills, projects and leadership in one PDF.</p>
           </div>
           <a href={links.resume} download className="btn btn--primary">
             <FaDownload aria-hidden />
